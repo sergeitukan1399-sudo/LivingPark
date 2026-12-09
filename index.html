@@ -1114,6 +1114,11 @@ $('burger').addEventListener('click', () => setMenu(!$('nav').classList.contains
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && $('nav').classList.contains('open')) { setMenu(false); $('burger').focus(); } });
 addEventListener('resize', () => { if (innerWidth > 1120 && $('nav').classList.contains('open')) setMenu(false); });
 $('nav').addEventListener('click', (e) => { if (e.target.closest('a')) setMenu(false); });
+{ let y0 = 0, ty = null; const isOpen = () => $('nav').classList.contains('open');
+  $('burger').addEventListener('click', () => { y0 = scrollY; });
+  addEventListener('scroll', () => { if (isOpen() && Math.abs(scrollY - y0) > 24) setMenu(false); }, { passive: true });
+  addEventListener('touchstart', (e) => { const n = $('nav'); ty = isOpen() && !(n.contains(e.target) && n.scrollHeight > n.clientHeight + 2) ? e.touches[0].clientY : null; }, { passive: true });
+  addEventListener('touchmove', (e) => { if (ty !== null && isOpen() && Math.abs(e.touches[0].clientY - ty) > 28) { ty = null; setMenu(false); } }, { passive: true }); }
 const toast = (t) => { const el = $('toast'); el.textContent = t; el.style.display = 'block'; clearTimeout(toast.t); toast.t = setTimeout(() => { el.style.display = 'none'; }, 2600); };
 
 $('roBtn').addEventListener('click', () => toast('Румынская версия появится после перевода текстов'));
@@ -1634,7 +1639,7 @@ window.addEventListener('lp-3d', (e) => { if (e.detail) start(); });
  .nav.open{animation:navIn .28s cubic-bezier(.2,.7,.2,1)}
  @keyframes navIn{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
 }
-html.menu-open,html.menu-open body{overflow:hidden}
+
 /* configurator */
 .rv-zoom{position:absolute;z-index:3;right:16px;top:auto;bottom:64px;width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.3);background:rgba(14,18,17,.5);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:#fff;display:grid;place-items:center;cursor:zoom-in;transition:background .2s,border-color .2s}
 .rv-zoom:hover{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.6)}
