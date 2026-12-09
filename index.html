@@ -1928,6 +1928,13 @@ html,body,a,button,input,select,textarea,label,summary,[role=button],[tabindex],
 }
 .foot-c .mono{font-size:14px!important;letter-spacing:.12em}
 .foot-c a{font-size:16.5px}
+/* homes: left column stretches to the height of the right one */
+@media(min-width:901px){
+ .homes-grid{align-items:stretch;flex-wrap:nowrap}
+ .homes-l>.stage{flex:1 1 auto;height:auto;min-height:clamp(520px,44vw,640px)}
+ .homes-l>.h-feat{margin-top:0}
+ .rv{inset:48px 20px 72px}
+}
 /* ---------- motion safety ---------- */
 @media (prefers-reduced-motion:reduce){.real-g img,.path li>div,.stl-bar i{transition:none!important}}
 </style>
