@@ -1913,6 +1913,9 @@ html.menu-open,html.menu-open body{overflow:hidden}
 .trust-v figcaption .mono{font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--gold-l,#e2c98f)}
 @media(max-width:900px){.trust{grid-template-columns:1fr}.trust>.trust-r{grid-template-columns:1fr}.trust>.trust-r li+li{border-top:0}}
 @media(prefers-reduced-motion:reduce){.tv-play{transition:none}}
+/* no blue tap flash / mouse-click outline; keyboard focus ring stays */
+html,body,a,button,input,select,textarea,label,summary,[role=button],[tabindex],svg g{-webkit-tap-highlight-color:transparent}
+:focus:not(:focus-visible){outline:none}
 /* ---------- motion safety ---------- */
 @media (prefers-reduced-motion:reduce){.real-g img,.path li>div,.stl-bar i{transition:none!important}}
 </style>
