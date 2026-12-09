@@ -1084,7 +1084,7 @@ const setMode = (m, fromScene) => {
   if (!fromScene) window.dispatchEvent(new CustomEvent('lp-mode', { detail: m }));
 };
 window.addEventListener('lp-pick', (e) => { if (mode === 'all') { setMode(e.detail, true); window.dispatchEvent(new CustomEvent('lp-mode', { detail: e.detail })); restart(); } });
-document.querySelectorAll('[data-floor]').forEach((b) => b.addEventListener('click', () => { setMode(b.dataset.floor === 'all' ? 'all' : +b.dataset.floor); restart(); }));
+document.querySelectorAll('[data-floor]').forEach((b) => b.addEventListener('click', () => { const m = b.dataset.floor === 'all' ? 'all' : +b.dataset.floor; if (m === mode && $('rvLab').innerHTML) { $('rvLab').classList.toggle('on'); return; } setMode(m); restart(); }));
 const RVL2 = {"all": [["Кухня", 0.2882, 0.702, 0.2253, 0.702, "l"], ["Столовая", 0.3602, 0.7474, 0.2464, 0.6665, "l"], ["Гостиная", 0.4463, 0.645, 0.3, 0.6231, "l"], ["Лестница", 0.4949, 0.7152, 0.6863, 0.7152, "r"], ["Прихожая", 0.6293, 0.5764, 0.7093, 0.5764, "r"], ["Санузел", 0.4368, 0.5795, 0.358, 0.5677, "l"], ["Спальня", 0.5241, 0.5393, 0.4031, 0.5212, "l"], ["Терраса", 0.2918, 0.8142, 0.1846, 0.7379, "l"], ["Спальня", 0.5259, 0.3084, 0.3965, 0.2891, "l"], ["Санузел", 0.5873, 0.209, 0.4816, 0.209, "l"], ["Холл", 0.687, 0.2483, 0.808, 0.2664, "r"], ["Спальня", 0.7022, 0.1307, 0.5728, 0.1114, "l"], ["Лестница", 0.6439, 0.3293, 0.7311, 0.3423, "r"]], "f1": [["Кухня", 0.3132, 0.4827, 0.2344, 0.4709, "l"], ["Столовая", 0.4276, 0.5548, 0.2613, 0.4365, "l"], ["Гостиная", 0.5643, 0.3921, 0.3683, 0.3316, "l"], ["Лестница", 0.6416, 0.5037, 0.9445, 0.5037, "r"], ["Прихожая", 0.8551, 0.2832, 0.9763, 0.3425, "r"], ["Санузел", 0.5493, 0.2881, 0.4283, 0.27, "l"], ["Спальня", 0.6879, 0.2242, 0.5241, 0.1737, "l"], ["Терраса", 0.319, 0.661, 0.1592, 0.5474, "l"]], "f2": [["Спальня", 0.3197, 0.5976, 0.1318, 0.5396, "l"], ["Санузел", 0.4294, 0.42, 0.2746, 0.3969, "l"], ["Холл", 0.6075, 0.4902, 0.9532, 0.4902, "r"], ["Спальня", 0.6347, 0.2801, 0.4468, 0.2221, "l"], ["Лестница", 0.5304, 0.6349, 0.7624, 0.7999, "r"]]};
 const RVL = {"all": [["КУХНЯ", 0.2882, 0.702], ["СТОЛОВАЯ", 0.3602, 0.7474], ["ГОСТИНАЯ", 0.4463, 0.645], ["ЛЕСТНИЦА", 0.4949, 0.7152], ["ПРИХОЖАЯ", 0.6293, 0.5764], ["САНУЗЕЛ", 0.4368, 0.5795], ["СПАЛЬНЯ", 0.5241, 0.5393], ["ТЕРРАСА", 0.2918, 0.8142], ["СПАЛЬНЯ", 0.5259, 0.3084], ["САНУЗЕЛ", 0.5873, 0.209], ["ХОЛЛ", 0.687, 0.2483], ["СПАЛЬНЯ", 0.7022, 0.1307], ["ЛЕСТНИЦА", 0.6439, 0.3293]], "f1": [["КУХНЯ", 0.3132, 0.4827], ["СТОЛОВАЯ", 0.4276, 0.5548], ["ГОСТИНАЯ", 0.5643, 0.3921], ["ЛЕСТНИЦА", 0.6416, 0.5037], ["ПРИХОЖАЯ", 0.8551, 0.2832], ["САНУЗЕЛ", 0.5493, 0.2881], ["СПАЛЬНЯ", 0.6879, 0.2242], ["ТЕРРАСА", 0.319, 0.661]], "f2": [["СПАЛЬНЯ", 0.3197, 0.5976], ["САНУЗЕЛ", 0.4294, 0.42], ["ХОЛЛ", 0.6075, 0.4902], ["СПАЛЬНЯ", 0.6347, 0.2801], ["ЛЕСТНИЦА", 0.5304, 0.6349]]};
 let in3d = false;
@@ -1097,6 +1097,7 @@ const showRender = (m) => {
 };
 window.addEventListener('lp-mode', (e) => { showRender(e.detail); if (e.detail !== 'all') showAreas(e.detail); });
 showRender('all');
+$('rv').addEventListener('click', () => { const lab = $('rvLab'); if (lab.innerHTML && !in3d) lab.classList.toggle('on'); });
 $('orbitBtn').addEventListener('click', () => {
   in3d = !in3d; $('orbitBtn').setAttribute('aria-pressed', in3d); $('orbitBtn').querySelector('span').textContent = in3d ? 'Вернуть визуализацию' : 'Покрутить в 3D';
   $('rv').hidden = in3d; $('gl').style.display = in3d ? 'block' : 'none';
@@ -1916,6 +1917,7 @@ html.menu-open,html.menu-open body{overflow:hidden}
 /* no blue tap flash / mouse-click outline; keyboard focus ring stays */
 html,body,a,button,input,select,textarea,label,summary,[role=button],[tabindex],svg g{-webkit-tap-highlight-color:transparent}
 :focus:not(:focus-visible){outline:none}
+#rv .rv-box{cursor:pointer}
 /* ---------- motion safety ---------- */
 @media (prefers-reduced-motion:reduce){.real-g img,.path li>div,.stl-bar i{transition:none!important}}
 </style>
