@@ -826,12 +826,12 @@ input[type=range]{width:100%;accent-color:var(--sand);height:28px}
 <div class="prog">
 <div class="stl-w"><div class="stl-top"><span class="mono" id="stlCnt">Этап 1 из 6</span><span class="stl-bar" aria-hidden="true"><i id="stlBar"></i></span></div>
 <ol class="stl">
-<li><button type="button" class="stg" data-s="1" aria-pressed="true"><span class="mono">01</span><b>Фундамент</b><small>Монолитная плита и ленточный фундамент с армированием — основа на десятилетия.</small><i aria-hidden="true">→</i></button></li>
-<li><button type="button" class="stg" data-s="2" aria-pressed="false"><span class="mono">02</span><b>Коробка</b><small>Стены из газобетона с монолитными поясами между этажами.</small><i aria-hidden="true">→</i></button></li>
-<li><button type="button" class="stg" data-s="3" aria-pressed="false"><span class="mono">03</span><b>Кровля и утепление</b><small>Слой эковаты около 30 см и мембраны — тепло зимой, прохлада летом.</small><i aria-hidden="true">→</i></button></li>
-<li><button type="button" class="stg" data-s="4" aria-pressed="false"><span class="mono">04</span><b>Фасады и окна</b><small>Пятикамерные окна с тройным стеклопакетом, штукатурка и деревянные панели.</small><i aria-hidden="true">→</i></button></li>
-<li><button type="button" class="stg" data-s="5" aria-pressed="false"><span class="mono">05</span><b>Инженерные системы</b><small>Тёплые полы на обоих этажах и тепловой насос вместо газового котла.</small><i aria-hidden="true">→</i></button></li>
-<li><button type="button" class="stg" data-s="6" aria-pressed="false"><span class="mono">06</span><b>Сдача</b><small>Благоустройство двора, парковка у дома — и ключи новому владельцу.</small><i aria-hidden="true">→</i></button></li>
+<li><button type="button" class="stg" data-s="1" aria-pressed="true"><span class="mono">01</span><b>Фундамент</b><small>Монолитная плита и ленточный фундамент с армированием — основа на десятилетия.</small></button></li>
+<li><button type="button" class="stg" data-s="2" aria-pressed="false"><span class="mono">02</span><b>Коробка</b><small>Стены из газобетона с монолитными поясами между этажами.</small></button></li>
+<li><button type="button" class="stg" data-s="3" aria-pressed="false"><span class="mono">03</span><b>Кровля и утепление</b><small>Слой эковаты около 30 см и мембраны — тепло зимой, прохлада летом.</small></button></li>
+<li><button type="button" class="stg" data-s="4" aria-pressed="false"><span class="mono">04</span><b>Фасады и окна</b><small>Пятикамерные окна с тройным стеклопакетом, штукатурка и деревянные панели.</small></button></li>
+<li><button type="button" class="stg" data-s="5" aria-pressed="false"><span class="mono">05</span><b>Инженерные системы</b><small>Тёплые полы на обоих этажах и тепловой насос вместо газового котла.</small></button></li>
+<li><button type="button" class="stg" data-s="6" aria-pressed="false"><span class="mono">06</span><b>Сдача</b><small>Благоустройство двора, парковка у дома — и ключи новому владельцу.</small></button></li>
 </ol></div>
 <div class="stp" aria-live="polite"><img src="images/stage_1.jpg" alt="Этап 1: Фундамент, визуализация" data-s="1" class="on" loading="lazy"><img src="images/stage_2.jpg" alt="Этап 2: Коробка, визуализация" data-s="2" loading="lazy"><img src="images/stage_3.jpg" alt="Этап 3: Кровля и утепление, визуализация" data-s="3" loading="lazy"><img src="images/stage_4.jpg" alt="Этап 4: Фасады и окна, визуализация" data-s="4" loading="lazy"><img src="images/stage_5.jpg" alt="Этап 5: Инженерные системы, визуализация" data-s="5" loading="lazy"><img src="images/stage_6.jpg" alt="Этап 6: Сдача, визуализация" data-s="6" loading="lazy"><div class="stp-cap"><span class="mono" id="stpN">01 · Фундамент</span><span class="mono">Визуализация этапа</span></div></div>
 </div>
@@ -1916,6 +1916,7 @@ html.menu-open,html.menu-open body{overflow:hidden}
 html,body,a,button,input,select,textarea,label,summary,[role=button],[tabindex],svg g{-webkit-tap-highlight-color:transparent}
 :focus:not(:focus-visible){outline:none}
 #rv .rv-box{cursor:pointer}
+.stg i{display:none!important}
 /* ---------- motion safety ---------- */
 @media (prefers-reduced-motion:reduce){.real-g img,.path li>div,.stl-bar i{transition:none!important}}
 </style>
