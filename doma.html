@@ -242,6 +242,18 @@ h3,.adv h3,.cards h3{font-family:Onest,system-ui,sans-serif;font-weight:500;lett
 .dp-near{display:flex;flex-wrap:wrap;gap:8px}
 .dp-near button{border:1px solid rgba(143,194,177,.45);background:rgba(81,127,114,.18);color:#e6f1ec;border-radius:999px;padding:9px 14px;font:500 14px Onest,system-ui,sans-serif;cursor:pointer}
 .dp-near button:hover{background:rgba(81,127,114,.35)}
+.dp-fin{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.dp-fin button{display:flex;flex-direction:column;align-items:flex-start;gap:3px;padding:12px 14px;border-radius:14px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.03);color:#e8ece9;cursor:pointer;text-align:left;font:inherit;transition:border-color .2s,background .2s}
+.dp-fin button b{font-weight:500;font-size:14.5px}.dp-fin button span{font:500 12px "IBM Plex Mono",monospace;color:#aab3ae;letter-spacing:.02em}
+.dp-fin button[aria-pressed=true]{border-color:#c9a96b;background:rgba(201,169,107,.12)}.dp-fin button[aria-pressed=true] span{color:#e2c98f}
+.dp-fin button:only-child{grid-column:1/-1}
+.dp-fin-d{margin:-4px 0 0;font-size:13px;line-height:1.45;color:#aab3ae}
+.dp-soon{display:flex;gap:12px;padding:14px;border-radius:14px;border:1px dashed rgba(201,169,107,.4);background:rgba(201,169,107,.06);color:#e2c98f}
+.dp-soon svg{flex:none;margin-top:2px}.dp-soon div{display:flex;flex-direction:column;gap:4px}.dp-soon b{font-weight:500;color:#f1e7d2;font-size:14.5px}.dp-soon span{font-size:13px;line-height:1.45;color:#b8c2bd}
+.gp-map .hs.fl text{font-size:17px}
+.gp-map .hs.fl polygon{stroke:rgba(240,214,160,.9);stroke-dasharray:9 6;stroke-width:2.6}
+@media(min-width:901px){#genplan .gp-grid{align-items:start}#genplan .gp-map{position:sticky;top:96px}}
+.dp-legend{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:13px;color:var(--mute)}.dp-legend span{display:inline-flex;align-items:center;gap:8px}.dp-legend i{width:18px;height:12px;border-radius:3px;border:1px solid rgba(255,255,255,.5);background:linear-gradient(180deg,rgba(201,169,107,.5) 50%,rgba(81,127,114,.6) 50%)}
 @media(max-width:900px){.dp-hg{grid-template-columns:1fr}.dp-steps{grid-template-columns:1fr}}
 </style>
 </head>
@@ -504,8 +516,9 @@ input[type=range]{width:100%;accent-color:var(--sand);height:28px}
 <section class="panel" id="genplan" aria-labelledby="gpH">
 <div class="gp-h">
 <div class="reveal" style="display:flex;flex-direction:column;gap:14px"><span class="kicker">ШАГ 1 · ГЕНПЛАН</span><h2 class="h2 serif" id="gpH">Генплан Living Park</h2></div>
-<div class="gp-hr"><p>Свободные дома подсвечиваются зелёным, проданные — тёмным. Нажмите на дом, чтобы увидеть его планировку.</p></div>
+<div class="gp-hr"><p>Средние дома — таунхаусы в двух вариантах: черновая отделка от 60 000 € или под ключ за 105 000 €. Нажмите на дом, чтобы увидеть планировку и цену.</p></div>
 </div>
+<div class="dp-legend"><span><i></i>Крайние дома (№ 1, 10, 11, 20) продаются поэтажно — квартира на 1 и на 2 этаже</span></div>
 <div class="gp-sum" role="group" aria-label="Фильтр по статусу" id="gpSum"></div>
 <div class="gp-grid">
 <div class="gp-map"><div class="gp-scroll"><div class="gp-stage"><img src="images/genplan2.webp" alt="Комплекс Living Park с высоты: три ряда таунхаусов на ул. Добровольского" width="1672" height="941" loading="lazy" decoding="async"><svg id="gpSvg" viewBox="0 0 1672 941" role="group" aria-label="Генплан: 20 таунхаусов, наведите или нажмите на дом"></svg><div class="gp-tip" id="gpTip" hidden></div></div></div><span class="gp-tag">Визуализация · наведите на дом</span></div>
@@ -622,86 +635,94 @@ input[type=range]{width:100%;accent-color:var(--sand);height:28px}
 </style>
 
 <script>
+/* --- выбор дома: генплан + карточка (страница doma.html) --- */
 (() => {
-  /* Статусы домов: впишите номера проданных и забронированных. Остальные — свободны. */
-  const GP_SOLD = [2, 7, 14];
-  const GP_RESERVED = [];
-
-  const N = 20, PER = 10;
-  const st = (n) => GP_SOLD.includes(n) ? 'sold' : GP_RESERVED.includes(n) ? 'reserved' : 'free';
-  const L = { free: 'Свободен', reserved: 'Забронирован', sold: 'Продан' };
-  const F = { free: ['#517f72', '#ffffff'], reserved: ['#c9a96b', '#141412'], sold: ['#181c1a', '#6f7a75'] };
-  const ROWS = ['A', 'B'];
-  const svg = document.getElementById('gpSvg'), card = document.getElementById('gpCard'), sum = document.getElementById('gpSum');
-  const ns = 'http://www.w3.org/2000/svg';
-  let sel = 0, filt = 'all';
-
-  // 20 домов: на визуализации интерактивны два ближних ряда (A — средний, B — у парковки)
-  const GP_POLY = [["132,243 234.2,225.3 318,258.3 318,412.8 198,440 132,391.8", 259.0, 335.0], ["234.2,225.3 315.2,211.2 409.9,241.6 409.9,392 318,412.8 318,258.3", 364.6, 313.9], ["315.2,211.2 396.7,197.1 499.9,225.3 499.9,371.7 409.9,392 409.9,241.6", 455.6, 295.7], ["396.7,197.1 562.1,168.4 675,193.6 675,332 499.9,371.7 499.9,225.3", 589.9, 268.8], ["562.1,168.4 646,153.8 760,178.2 760,312.8 675,332 675,193.6", 718.0, 243.1], ["646,153.8 742.6,137.1 855,161 855,291.3 760,312.8 760,178.2", 808.2, 225.1], ["742.6,137.1 837,120.7 944.9,144.7 944.9,270.9 855,291.3 855,161", 900.7, 206.6], ["837,120.7 923.5,105.7 1024.9,130.3 1024.9,252.8 944.9,270.9 944.9,144.7", 985.5, 189.6], ["923.5,105.7 1006.7,91.3 1100,116.7 1100,235.8 1024.9,252.8 1024.9,130.3", 1063.0, 174.1], ["1006.7,91.3 1112,73 1192,100 1192,215 1100,235.8 1100,116.7", 1146.8, 157.3], ["352,440 471.7,415.7 559.9,462.2 559.9,618.9 420,655 352,591.6", 491.3, 543.9], ["471.7,415.7 574,394.9 674.9,437.7 674.9,589.3 559.9,618.9 559.9,462.2", 618.4, 514.5], ["574,394.9 680,373.4 790,413.2 790,559.7 674.9,589.3 674.9,437.7", 733.4, 487.8], ["680,373.4 785,352 900,389.8 900,531.3 790,559.7 790,413.2", 845.9, 461.7], ["785,352 888.9,330.9 1005,367.4 1005,504.3 900,531.3 900,389.8", 953.3, 436.8], ["888.9,330.9 996.4,309.1 1109.9,345 1109.9,477.2 1005,504.3 1005,367.4", 1058.4, 412.5], ["996.4,309.1 1096.9,288.7 1205,324.8 1205,452.7 1109.9,477.2 1109.9,345", 1158.2, 389.4], ["1096.9,288.7 1189.7,269.8 1289.9,306.7 1289.9,430.8 1205,452.7 1205,324.8", 1248.1, 368.5], ["1189.7,269.8 1296.6,248.1 1385,286.4 1385,406.4 1289.9,430.8 1289.9,306.7", 1338.3, 347.6], ["1296.6,248.1 1425,222 1495,263 1495,378 1385,406.4 1385,286.4", 1441.1, 323.8], ["565,672 720.3,630.3 804.9,681 804.9,843.6 632,895 565,827.3", 719.6, 773.4], ["720.3,630.3 822.5,602.8 914.9,651.2 914.9,810.9 804.9,843.6 804.9,681", 860.4, 733.7], ["822.5,602.8 927.5,574.6 1025,621.3 1025,778.3 914.9,810.9 914.9,651.2", 970.4, 702.6], ["927.5,574.6 1025.5,548.3 1125,594.1 1125,748.6 1025,778.3 1025,621.3", 1075.4, 673.0], ["1025.5,548.3 1125.9,521.3 1224.9,567 1224.9,718.9 1125,748.6 1125,594.1", 1175.4, 644.8], ["1125.9,521.3 1228.9,493.7 1325,539.8 1325,689.2 1224.9,718.9 1224.9,567", 1275.4, 616.5], ["1228.9,493.7 1329.2,466.7 1420,514 1420,660.9 1325,689.2 1325,539.8", 1372.8, 589.0], ["1329.2,466.7 1421.1,442 1504.9,490.9 1504.9,635.7 1420,660.9 1420,514", 1462.8, 563.6], ["1421.1,442 1515.1,416.8 1589.9,467.9 1589.9,610.4 1504.9,635.7 1504.9,490.9", 1547.8, 539.6], ["1515.1,416.8 1585,398 1652,451 1652,592 1589.9,610.4 1589.9,467.9", 1621.1, 518.9]];
-  const tip = document.getElementById('gpTip');
-  svg.innerHTML = GP_POLY.slice(10).map(([pts, cx, cy], i) => '<g class="hs" data-n="' + (i + 1) + '" tabindex="0" role="button"><polygon points="' + pts + '"/><text x="' + cx + '" y="' + cy + '">' + (i + 1) + '</text></g>').join('');
-  const hs = [...svg.querySelectorAll('.hs')];
-
-  const paint = () => hs.forEach((g, i) => {
-    const k = st(i + 1);
-    g.classList.remove('free', 'reserved', 'sold'); g.classList.add(k);
-    g.classList.toggle('on', i === sel); g.classList.toggle('lit', filt !== 'all' && k === filt);
-    g.setAttribute('aria-label', 'Дом ' + (i + 1) + ', ' + L[k].toLowerCase()); g.setAttribute('aria-pressed', i === sel);
+  const svg = document.getElementById('gpSvg'), card = document.getElementById('gpCard'), sum = document.getElementById('gpSum'), tip = document.getElementById('gpTip');
+  if (!svg || !card) return;
+  // ДАННЫЕ. Меняйте только здесь.
+  // Объект: 'N' — таунхаус; 'N-1' / 'N-2' — квартира 1 / 2 этажа в крайнем доме.
+  const SOLD = ['2', '7', '14'];          // проданные объекты (пример)
+  const RESERVED = [];                    // забронированные
+  const ENDS = [1, 10, 11, 20];           // крайние дома: продаются поэтажно
+  const FINISH = {};                      // вариант отделки по дому: { 5: ['turnkey'], 6: ['rough'] }; по умолчанию доступны оба
+  const PRICE = { rough: 60000, turnkey: 105000 };
+  const FIN = {
+    rough: { t: 'Черновая', d: 'Без чистовой отделки — интерьер обустраиваете по своему вкусу.' },
+    turnkey: { t: 'Под ключ', d: 'С ремонтом и отделкой, как на фото в галерее, — можно заезжать.' }
+  };
+  const POLY = [{"pts": "352,440 471.7,415.7 559.9,462.2 559.9,618.9 420,655 352,591.6", "c": [491.3, 543.9], "up": "352,440 471.7,415.7 559.9,462.2 559.9,540.6 420,573.5 352,515.8", "dn": "352,515.8 420,573.5 559.9,540.6 559.9,618.9 420,655 352,591.6", "cu": [490.0, 517.0], "cd": [490.0, 597.0]}, {"pts": "471.7,415.7 574,394.9 674.9,437.7 674.9,589.3 559.9,618.9 559.9,462.2", "c": [618.4, 514.5]}, {"pts": "574,394.9 680,373.4 790,413.2 790,559.7 674.9,589.3 674.9,437.7", "c": [733.4, 487.8]}, {"pts": "680,373.4 785,352 900,389.8 900,531.3 790,559.7 790,413.2", "c": [845.9, 461.7]}, {"pts": "785,352 888.9,330.9 1005,367.4 1005,504.3 900,531.3 900,389.8", "c": [953.3, 436.8]}, {"pts": "888.9,330.9 996.4,309.1 1109.9,345 1109.9,477.2 1005,504.3 1005,367.4", "c": [1058.4, 412.5]}, {"pts": "996.4,309.1 1096.9,288.7 1205,324.8 1205,452.7 1109.9,477.2 1109.9,345", "c": [1158.2, 389.4]}, {"pts": "1096.9,288.7 1189.7,269.8 1289.9,306.7 1289.9,430.8 1205,452.7 1205,324.8", "c": [1248.1, 368.5]}, {"pts": "1189.7,269.8 1296.6,248.1 1385,286.4 1385,406.4 1289.9,430.8 1289.9,306.7", "c": [1338.3, 347.6]}, {"pts": "1296.6,248.1 1425,222 1495,263 1495,378 1385,406.4 1385,286.4", "c": [1441.1, 323.8], "up": "1296.6,248.1 1425,222 1495,263 1495,320.5 1385,346.4 1385,286.4", "dn": "1385,346.4 1495,320.5 1495,378 1385,406.4", "cu": [1440.0, 304.0], "cd": [1440.0, 362.8]}, {"pts": "565,672 720.3,630.3 804.9,681 804.9,843.6 632,895 565,827.3", "c": [719.6, 773.4], "up": "565,672 720.3,630.3 804.9,681 804.9,762.3 632,811.5 565,749.6", "dn": "565,749.6 632,811.5 804.9,762.3 804.9,843.6 632,895 565,827.3", "cu": [718.4, 745.7], "cd": [718.4, 828.1]}, {"pts": "720.3,630.3 822.5,602.8 914.9,651.2 914.9,810.9 804.9,843.6 804.9,681", "c": [860.4, 733.7]}, {"pts": "822.5,602.8 927.5,574.6 1025,621.3 1025,778.3 914.9,810.9 914.9,651.2", "c": [970.4, 702.6]}, {"pts": "927.5,574.6 1025.5,548.3 1125,594.1 1125,748.6 1025,778.3 1025,621.3", "c": [1075.4, 673.0]}, {"pts": "1025.5,548.3 1125.9,521.3 1224.9,567 1224.9,718.9 1125,748.6 1125,594.1", "c": [1175.4, 644.8]}, {"pts": "1125.9,521.3 1228.9,493.7 1325,539.8 1325,689.2 1224.9,718.9 1224.9,567", "c": [1275.4, 616.5]}, {"pts": "1228.9,493.7 1329.2,466.7 1420,514 1420,660.9 1325,689.2 1325,539.8", "c": [1372.8, 589.0]}, {"pts": "1329.2,466.7 1421.1,442 1504.9,490.9 1504.9,635.7 1420,660.9 1420,514", "c": [1462.8, 563.6]}, {"pts": "1421.1,442 1515.1,416.8 1589.9,467.9 1589.9,610.4 1504.9,635.7 1504.9,490.9", "c": [1547.8, 539.6]}, {"pts": "1515.1,416.8 1585,398 1652,451 1652,592 1589.9,610.4 1589.9,467.9", "c": [1621.1, 518.9], "up": "1515.1,416.8 1585,398 1652,451 1652,521.5 1589.9,539.2 1589.9,467.9", "dn": "1589.9,539.2 1652,521.5 1652,592 1589.9,610.4", "cu": [1621.0, 494.9], "cd": [1621.0, 565.8]}];
+  const ROWS = ['A', 'B'], PER = 10;
+  const L = { free: 'Свободен', reserved: 'Забронирован', sold: 'Продан' }, Lf = { free: 'Свободна', reserved: 'Забронирована', sold: 'Продана' };
+  const fmt = (v) => v.toLocaleString('ru-RU').replace(/ /g, ' ') + ' €';
+  const units = [];
+  POLY.forEach((p, i) => {
+    const n = i + 1;
+    if (ENDS.includes(n) && p.up) {
+      units.push({ id: n + '-1', n, kind: 'fl', fl: 1, pts: p.dn, c: p.cd });
+      units.push({ id: n + '-2', n, kind: 'fl', fl: 2, pts: p.up, c: p.cu });
+    } else units.push({ id: '' + n, n, kind: 'th', pts: p.pts, c: p.c });
   });
+  const st = (u) => SOLD.includes(u.id) ? 'sold' : RESERVED.includes(u.id) ? 'reserved' : 'free';
+  const fins = (u) => FINISH[u.n] || ['rough', 'turnkey'];
+  const label = (u) => u.kind === 'th' ? '' + u.n : u.n + '·' + u.fl;
+  svg.innerHTML = units.map((u, i) => '<g class="hs ' + (u.kind === 'fl' ? 'fl' : '') + '" data-i="' + i + '" tabindex="0" role="button"><polygon points="' + u.pts + '"/><text x="' + u.c[0] + '" y="' + u.c[1] + '">' + label(u) + '</text></g>').join('');
+  const hs = [...svg.querySelectorAll('.hs')];
+  let sel = 0, filt = 'all', pf = 1, fin = 'rough';
+  const paint = () => hs.forEach((g, i) => {
+    const k = st(units[i]); g.classList.remove('free', 'reserved', 'sold'); g.classList.add(k);
+    g.classList.toggle('on', i === sel); g.classList.toggle('lit', filt !== 'all' && k === filt);
+    g.setAttribute('aria-label', name(units[i]) + ', ' + (units[i].kind === 'th' ? L : Lf)[k].toLowerCase()); g.setAttribute('aria-pressed', i === sel);
+  });
+  const name = (u) => u.kind === 'th' ? 'Таунхаус № ' + u.n : 'Дом № ' + u.n + ', квартира на ' + u.fl + ' этаже';
   const arrow = '<span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></span>';
-  const plan = { area: '74 м²', type: 'Таунхаус 74 м²', beds: 3, baths: 2, levels: 2, terrace: '12 м²' };
-  let pf = 1;
-  const near = (n) => { const out = []; for (let d = 1; d < N && out.length < 3; d++) { [n - d, n + d].forEach((m) => { if (m >= 1 && m <= N && st(m) === 'free' && out.length < 3) out.push(m); }); } return out; };
+  const near = (u) => { const out = []; const pool = units.filter((x) => x.kind === u.kind && st(x) === 'free' && x !== u); pool.sort((a, b) => Math.abs(a.n - u.n) - Math.abs(b.n - u.n)); return pool.slice(0, 3); };
+  const setSel = (u, extra) => { const fs = document.getElementById('fSel'); if (fs) { fs.hidden = false; fs.textContent = 'Выбран: ' + name(u) + ' · ряд ' + ROWS[Math.floor((u.n - 1) / PER)] + (extra ? ' · ' + extra : ''); } const f = document.getElementById('fIntent'); if (f) f.value = 'view'; };
   const show = () => {
-    const n = sel + 1, k = st(n), r = ROWS[Math.floor(sel / PER)];
-    const prev = '<div class="dp-pv"><div class="dp-pv-t" role="group" aria-label="Этаж"><button type="button" data-pf="1" aria-pressed="' + (pf === 1) + '">Этаж 1</button><button type="button" data-pf="2" aria-pressed="' + (pf === 2) + '">Этаж 2</button></div><img src="images/render_f' + pf + '.webp" alt="Планировка дома № ' + n + ', этаж ' + pf + '" loading="lazy"></div>';
-    let cta;
-    if (k === 'sold') {
-      const nb = near(n);
-      cta = '<p class="dp-sold">Этот дом уже продан. ' + (nb.length ? 'Похожие свободные рядом:' : '') + '</p>' + (nb.length ? '<div class="dp-near">' + nb.map((m) => '<button type="button" data-go="' + m + '">Дом № ' + m + '</button>').join('') + '</div>' : '');
+    const u = units[sel], k = st(u), r = ROWS[Math.floor((u.n - 1) / PER)];
+    let body = '', cta = '';
+    if (u.kind === 'th') {
+      const fs = fins(u); if (!fs.includes(fin)) fin = fs[0];
+      const tg = '<div class="dp-fin" role="group" aria-label="Вариант отделки">' + fs.map((f) => '<button type="button" data-fin="' + f + '" aria-pressed="' + (fin === f) + '"><b>' + FIN[f].t + '</b><span>' + (f === 'rough' ? 'от ' : '') + fmt(PRICE[f]) + '</span></button>').join('') + '</div><p class="dp-fin-d">' + FIN[fin].d + ' Точный состав уточняйте у Виктора.</p>';
+      const prev = '<div class="dp-pv"><div class="dp-pv-t" role="group" aria-label="Этаж"><button type="button" data-pf="1" aria-pressed="' + (pf === 1) + '">Этаж 1</button><button type="button" data-pf="2" aria-pressed="' + (pf === 2) + '">Этаж 2</button></div><img src="images/render_f' + pf + '.webp" alt="Планировка таунхауса № ' + u.n + ', этаж ' + pf + '" loading="lazy"></div>';
+      body = (k === 'sold' ? '' : tg) + prev + '<dl><div><dt>Площадь</dt><dd>74 м² · 2 этажа</dd></div><div><dt>Спальни · санузлы</dt><dd>3 · 2</dd></div><div><dt>Терраса во дворе</dt><dd>12 м²</dd></div><div><dt>Цена</dt><dd>' + (k === 'sold' ? '—' : (fin === 'rough' ? 'от ' : '') + fmt(PRICE[fin])) + '</dd></div></dl>';
+      if (k !== 'sold') cta = '<a class="gp-cta" href="#homes" data-act="plan">Смотреть планировку подробно' + arrow + '</a><a class="dp-ghost" href="#contacts" data-act="view">' + (k === 'free' ? 'Записаться на просмотр дома № ' + u.n : 'Встать в лист ожидания') + '</a>';
     } else {
-      cta = '<a class="gp-cta" href="#homes" data-act="plan">Смотреть планировку подробно' + arrow + '</a><a class="dp-ghost" href="#contacts" data-act="view">' + (k === 'free' ? 'Записаться на просмотр дома № ' + n : 'Встать в лист ожидания') + '</a>';
+      body = '<div class="dp-soon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M4 12h16M12 3v9"/></svg><div><b>Планировка квартиры — скоро</b><span>Крайние дома продаются поэтажно: отдельная квартира на 1 и на 2 этаже. Чертёж, площадь и цену добавим после уточнения у Виктора.</span></div></div>'
+        + '<dl><div><dt>Тип</dt><dd>Квартира · ' + u.fl + ' этаж</dd></div><div><dt>Площадь</dt><dd>уточняется</dd></div><div><dt>Цена</dt><dd>' + (k === 'sold' ? '—' : 'уточняется') + '</dd></div></dl>';
+      if (k !== 'sold') cta = '<a class="gp-cta" href="#contacts" data-act="view">Узнать планировку и цену' + arrow + '</a>';
     }
-    card.innerHTML = '<span class="mono">Ряд ' + r + ' · дом № ' + n + '</span><h3>Таунхаус ' + n + '</h3><span class="gp-st ' + k + '"><i></i>' + L[k] + '</span>' + prev
-      + '<dl><div><dt>Площадь</dt><dd>' + plan.area + '</dd></div><div><dt>Спальни · санузлы</dt><dd>' + plan.beds + ' · ' + plan.baths + '</dd></div><div><dt>Терраса во дворе</dt><dd>' + plan.terrace + '</dd></div><div><dt>Цена</dt><dd>' + (k === 'sold' ? '—' : 'от 60 000 €') + '</dd></div></dl>'
-      + cta + '<p class="gp-note">Статусы обновляются по мере продаж. Точную цену дома уточняйте у Виктора.</p>';
+    if (k === 'sold') { const nb = near(u); cta = '<p class="dp-sold">' + (u.kind === 'th' ? 'Этот дом уже продан.' : 'Эта квартира уже продана.') + (nb.length ? ' Похожие свободные:' : '') + '</p>' + (nb.length ? '<div class="dp-near">' + nb.map((x) => '<button type="button" data-go="' + units.indexOf(x) + '">' + (x.kind === 'th' ? 'Дом № ' + x.n : 'Дом № ' + x.n + ' · ' + x.fl + ' эт.') + '</button>').join('') + '</div>' : ''); }
+    card.innerHTML = '<span class="mono">Ряд ' + r + ' · дом № ' + u.n + (u.kind === 'fl' ? ' · ' + u.fl + ' этаж' : '') + '</span><h3>' + (u.kind === 'th' ? 'Таунхаус ' + u.n : 'Квартира ' + u.n + '.' + u.fl) + '</h3><span class="gp-st ' + k + '"><i></i>' + (u.kind === 'th' ? L : Lf)[k] + '</span>' + body + cta + '<p class="gp-note">Статусы обновляются по мере продаж. Точную цену уточняйте у Виктора.</p>';
     card.querySelectorAll('[data-pf]').forEach((b) => b.addEventListener('click', () => { pf = +b.dataset.pf; show(); }));
-    card.querySelectorAll('[data-go]').forEach((b) => b.addEventListener('click', () => { pick(+b.dataset.go - 1); }));
+    card.querySelectorAll('[data-fin]').forEach((b) => b.addEventListener('click', () => { fin = b.dataset.fin; show(); }));
+    card.querySelectorAll('[data-go]').forEach((b) => b.addEventListener('click', () => pick(+b.dataset.go)));
     card.querySelectorAll('[data-act]').forEach((a) => a.addEventListener('click', () => {
-      const f = document.getElementById('fIntent'); if (f) f.value = 'view';
-      const fs = document.getElementById('fSel'); if (fs) { fs.hidden = false; fs.textContent = 'Выбран: таунхаус № ' + n + ' · ' + plan.area + ' · ряд ' + r; }
+      setSel(u, u.kind === 'th' ? FIN[fin].t.toLowerCase() + ' · ' + (fin === 'rough' ? 'от ' : '') + fmt(PRICE[fin]) : '');
       if (a.dataset.act === 'plan') { const fl = document.querySelector('[data-floor="' + pf + '"]'); if (fl) setTimeout(() => fl.click(), 450); }
     }));
-    const h = document.getElementById('dpHomesH'); if (h) h.textContent = 'Планировка дома № ' + n;
-    const kk = document.getElementById('dpHomesK'); if (kk) kk.textContent = 'ШАГ 2 · ПЛАНИРОВКА · ' + L[k].toUpperCase();
-    if (history.replaceState) history.replaceState(null, '', '#dom-' + n);
+    if (u.kind === 'th' && window.lpSetPrice) window.lpSetPrice(PRICE[fin]);
+    const h = document.getElementById('dpHomesH'), kk = document.getElementById('dpHomesK');
+    if (h) h.textContent = u.kind === 'th' ? 'Планировка дома № ' + u.n : 'Планировка таунхауса';
+    if (kk) kk.textContent = u.kind === 'th' ? 'ШАГ 2 · ПЛАНИРОВКА · ' + (k === 'sold' ? 'ПРОДАН' : FIN[fin].t.toUpperCase()) : 'ШАГ 2 · СРЕДНИЕ ДОМА';
+    if (history.replaceState) history.replaceState(null, '', '#dom-' + u.id);
   };
-  const counts = () => { const c = { free: 0, reserved: 0, sold: 0 }; for (let n = 1; n <= N; n++) c[st(n)]++; return c; };
   const chips = () => {
-    const c = counts(), it = [['all', 'Все', N, ''], ['free', 'Свободны', c.free, F.free[0]], ['reserved', 'Бронь', c.reserved, F.reserved[0]], ['sold', 'Проданы', c.sold, '#4a524e']];
+    const c = { free: 0, reserved: 0, sold: 0 }; units.forEach((u) => c[st(u)]++);
+    const it = [['all', 'Все', units.length, ''], ['free', 'Свободны', c.free, '#517f72'], ['reserved', 'Бронь', c.reserved, '#b59a6b'], ['sold', 'Проданы', c.sold, '#4a524e']];
     sum.innerHTML = it.map(([k, t, v, col]) => '<button type="button" class="gp-f" data-f="' + k + '" aria-pressed="' + (filt === k) + '">' + (col ? '<i style="background:' + col + '"></i>' : '') + t + ' <b>' + v + '</b></button>').join('');
   };
   const pick = (i) => { sel = i; pf = 1; paint(); show(); };
   const stage = svg.parentNode;
-  const tipAt = (g, i) => { const r = g.getBoundingClientRect(), R = stage.getBoundingClientRect(); tip.innerHTML = '<b>Дом № ' + (i + 1) + '</b><span class="' + st(i + 1) + '"><i></i>' + L[st(i + 1)] + '</span>'; tip.style.left = (r.left + r.width / 2 - R.left) + 'px'; tip.style.top = (r.top - R.top) + 'px'; tip.hidden = false; };
+  const tipAt = (g, i) => { const u = units[i], k = st(u), r = g.getBoundingClientRect(), R = stage.getBoundingClientRect(); tip.innerHTML = '<b>' + (u.kind === 'th' ? 'Дом № ' + u.n : 'Дом № ' + u.n + ' · ' + u.fl + ' этаж') + '</b><span class="' + k + '"><i></i>' + (u.kind === 'th' ? L : Lf)[k] + '</span>'; tip.style.left = (r.left + r.width / 2 - R.left) + 'px'; tip.style.top = (r.top - R.top) + 'px'; tip.hidden = false; };
   hs.forEach((g, i) => {
     g.addEventListener('mouseenter', () => tipAt(g, i)); g.addEventListener('focus', () => tipAt(g, i));
     g.addEventListener('mouseleave', () => { tip.hidden = true; }); g.addEventListener('blur', () => { tip.hidden = true; });
     g.addEventListener('click', () => pick(i));
-    g.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(i); }
-      const mv = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: PER, ArrowUp: -PER }[e.key];
-      if (mv) { e.preventDefault(); const j = Math.min(N - 1, Math.max(0, i + mv)); hs[j].focus(); pick(j); }
-    });
+    g.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(i); } const mv = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (mv) { e.preventDefault(); const j = Math.min(hs.length - 1, Math.max(0, i + mv)); hs[j].focus(); pick(j); } });
   });
-  sum.addEventListener('click', (e) => {
-    const b = e.target.closest('.gp-f'); if (!b) return; filt = b.dataset.f; chips();
-    if (filt !== 'all' && st(sel + 1) !== filt) { for (let n = 1; n <= N; n++) if (st(n) === filt) { sel = n - 1; break; } }
-    paint(); show();
-  });
-  const firstFree = [...Array(N).keys()].find((i) => st(i + 1) === 'free');
-  sel = firstFree === undefined ? 0 : firstFree;
-  const hm = /^#dom-(\d+)$/.exec(location.hash); if (hm && +hm[1] >= 1 && +hm[1] <= N) sel = +hm[1] - 1;
+  sum.addEventListener('click', (e) => { const b = e.target.closest('.gp-f'); if (!b) return; filt = b.dataset.f; chips(); if (filt !== 'all' && st(units[sel]) !== filt) { const j = units.findIndex((u) => st(u) === filt); if (j >= 0) sel = j; } paint(); show(); });
+  const hm = /^#dom-([\d-]+)$/.exec(location.hash); const hi = hm ? units.findIndex((u) => u.id === hm[1]) : -1;
+  sel = hi >= 0 ? hi : Math.max(0, units.findIndex((u) => u.kind === 'th' && st(u) === 'free'));
   chips(); paint(); show();
 })();
 </script>
@@ -1964,6 +1985,7 @@ html,body,a,button,input,select,textarea,label,summary,[role=button],[tabindex],
 (() => {
   const $ = (id) => document.getElementById(id); if (!$('calc')) return;
   let mode = 'inst', price = 60000;
+  window.lpSetPrice = (v) => { price = v; if (typeof calc === 'function') calc(); };
   /* Средние ставки по банкам. Обновляются в файле rates.json (без правки кода); ниже — запасные значения. */
   let R = { mort: 9.7, pc: 8.7 };
   const rateHint = { inst: 'для рассрочки укажите 0, если без удорожания', mort: 'средняя по банкам Молдовы — в каждом банке своя', pc: 'средняя по программе — в каждом банке своя' };
