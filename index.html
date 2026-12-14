@@ -623,7 +623,7 @@ input[type=range]{width:100%;accent-color:var(--sand);height:28px}
 <section class="panel" id="genplan" aria-labelledby="gpH">
 <div class="gp-h">
 <div class="reveal" style="display:flex;flex-direction:column;gap:14px"><span class="kicker">ГЕНПЛАН</span><h2 class="h2 serif" id="gpH">Выберите свой дом</h2></div>
-<p>Наведите курсор или нажмите на дом, чтобы узнать его статус. Свободные подсвечиваются зелёным, проданные — тёмным.</p>
+<div class="gp-hr"><p>Наведите курсор или нажмите на дом, чтобы узнать его статус. Свободные подсвечиваются зелёным, проданные — тёмным.</p><a class="gp-all" href="doma.html">Выбрать дом и смотреть планировку →</a></div>
 </div>
 <div class="gp-sum" role="group" aria-label="Фильтр по статусу" id="gpSum"></div>
 <div class="gp-grid">
@@ -1950,6 +1950,8 @@ html,body,a,button,input,select,textarea,label,summary,[role=button],[tabindex],
  .to-top:active{transform:scale(.94)}
 }
 @media(prefers-reduced-motion:reduce){.to-top{transition:none}}
+.gp-hr{display:flex;flex-direction:column;gap:14px;align-items:flex-start}.gp-hr p{margin:0}
+.gp-all{display:inline-flex;align-items:center;min-height:44px;padding:0 20px;border-radius:999px;border:1px solid rgba(201,169,107,.55);color:#f1e7d2;text-decoration:none;font-size:14.5px;transition:background .2s}.gp-all:hover{background:rgba(201,169,107,.1)}
 /* ---------- motion safety ---------- */
 @media (prefers-reduced-motion:reduce){.real-g img,.path li>div,.stl-bar i{transition:none!important}}
 </style>
