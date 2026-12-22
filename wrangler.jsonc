@@ -1,0 +1,17 @@
+{
+  // Cloudflare Worker: сайт Living Park (статические файлы) + приём заявок /api/lead → Telegram
+  "name": "living-park-leads",
+  "main": "worker/index.js",
+  "compatibility_date": "2026-12-17",
+  "assets": {
+    "directory": ".",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*"]
+  },
+  // Не секретные настройки. Токен бота — только секрет BOT_TOKEN в панели Cloudflare.
+  "vars": {
+    "CHAT_IDS": "-5544174088",
+    "ALLOWED_ORIGINS": "https://living-park-leads.sergeitukan1399.workers.dev,https://sergeitukan1399-sudo.github.io,https://claude.ai,https://*.claudeusercontent.com"
+  },
+  "observability": { "enabled": true }
+}
