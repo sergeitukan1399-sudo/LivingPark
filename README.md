@@ -6,5 +6,5 @@
 - `images/`, `video/`, `models/` — фото, рендеры, видеоотзыв, 3D-модель
 - `rates.json` — средние ставки по ипотеке и Prima Casă для калькулятора (меняются без правки кода)
 
-Статусы домов в генплане — массивы `GP_SOLD` и `GP_RESERVED` в `index.html`.
-Приёмник заявок формы задаётся через `window.LP_LEAD_ENDPOINT`.
+Дома, статусы и цены — массив `houses` в `window.LP` (`index.html`): статус free / reserved / sold / build, цена, отделка.
+Приёмник заявок формы задаётся через `window.LP_LEAD_ENDPOINT` (в `<head>`): Cloudflare Worker `living-park-leads`, который пересылает заявку в Telegram. Токен бота хранится только в секретах воркера.
