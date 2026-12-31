@@ -4449,5 +4449,17 @@ html.pg-plans #fpBox .fp-im img{height:min(150px,19vh)!important;width:auto!impo
 /* планировка, телефон: без кнопки «на весь экран» */
 @media(max-width:767px){html body #homes .stage #planFull.chip,html body #homes #planFull{display:none!important}}
 </style>
+<style id="calc-pay-low">
+/* калькулятор, телефон: ежемесячный платёж — под сроком */
+@media(max-width:767px){
+ html body #buy #calc .calc-f{order:3!important}
+ html body #buy #calc .calc-pay{order:4!important;position:static!important;margin:0!important}
+ html body #buy #calc .calc-cta>span{flex:0 0 44px!important;width:44px!important;height:44px!important}
+}
+@media(max-width:410px){
+ html body #buy #calc .calc-cta{padding:0 8px 0 18px!important;gap:8px!important;font-size:min(14px,3.75vw)!important}
+ html body #buy #calc .calc-cta>span{flex-basis:38px!important;width:38px!important;height:38px!important}
+}
+</style>
 </body>
 </html>
